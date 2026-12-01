@@ -4,23 +4,71 @@
 
 <!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。plan は、problem.md の STEP 3 の手順 5 のコマンド（`terraform show -no-color day7.tfplan | sed ...`）の結果から貼ります。終わらなかった STEP は、空欄のままでかまいません。 -->
 
-- STEP 3 の plan の最後の行：
+- STEP 3 の plan の最後の行：Plan: 36 to add, 0 to change, 0 to destroy.
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
 
 ```text
+# aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "brxEawySDbKyPxuBaYHMWxOTTst568fAsfmeVyulcu0="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
 
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::<ACCOUNT_ID>:role/simplechat-shared-bedrock"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
 ```
 
-- STEP 4 の apply の最後の行：
-- STEP 4 の `cloudfront_distribution_id`：
-- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
+- STEP 4 の apply の最後の行：Apply complete! Resources: 36 added, 0 changed, 0 destroyed.
+- STEP 4 の `cloudfront_distribution_id`：E2E3EZE6PD1ES2
+- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：HTTP/2 401
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
 
 ```text
-
+  2026-12-01T07:44:12.162000+00:00 2026/12/01/[$LATEST]1f279a4825ec42668f33cc71bdd8a464 Using model: us.amazon.nova-lite-v1:0
+  2026-12-01T07:44:14.536000+00:00 2026/12/01/[$LATEST]1f279a4825ec42668f33cc71bdd8a464 Bedrock response: {"output": {"message": {"content": [{"text": "Cloud deployment refers to the process of setting up and configuring cloud computing resources, such as virtual machines, storage, networks, and applications, to support an organization's IT infrastructure and operations. It involves selecting the appropriate cloud service model (e.g., Infrastructure as a Service (IaaS), Platform as a Service (PaaS), or Software as a Service (SaaS)), choosing a cloud deployment model (e.g., public, private, hybrid, or community), and provisioning the necessary resources in the cloud environment.\n\nKey aspects of cloud deployment include:\n\n1. **Cloud Service Models**:\n - **IaaS (Infrastructure as a Service)**: Provides virtualized computing resources over the internet.\n - **PaaS (Platform as a Service)**: Offers hardware and software tools over the internet, typically for application development.\n - **SaaS (Software as a Service)**: Delivers software applications over the internet, on a subscription basis.\n\n2. **Cloud Deployment Models**:\n - **Public Cloud**: Cloud services are delivered over the public internet and shared across multiple organizations.\n - **Private Cloud**: Cloud infrastructure is used exclusively by a single organization, providing greater control and security.\n - **Hybrid Cloud**: Combines public and private cloud environments, allowing data and applications to be shared between them.\n - **Community Cloud**: Shared cloud infrastructure used by a specific community of consumers with common concerns (e.g., security, compliance).\n\n3. **Provisioning**:\n - The process of setting up and configuring cloud resources, which can be automated using tools and scripts to streamline the deployment process.\n\n4. **Configuration Management**:\n - Ensuring that cloud resources are correctly configured and maintained according to organizational policies and standards.\n\n5. **Integration**:\n - Integrating cloud services with existing on-premises infrastructure and applications to create a cohesive IT environment.\n\n6. **Security and Compliance**:\n - Implementing security measures and ensuring compliance with regulatory requirements when deploying resources in the cloud.\n\n7. **Monitoring and Management**:\n - Continuously monitoring and managing cloud resources to ensure optimal performance, availability, and cost efficiency.\n\nBy carefully planning and executing cloud deployment, organizations can leverage the scalability, flexibility, and cost-effectiveness of cloud computing to meet their business needs."}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 5, "outputTokens": 459, "totalTokens": 464, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+  2026-12-01T07:44:14.543000+00:00 2026/12/01/[$LATEST]1f279a4825ec42668f33cc71bdd8a464 REPORT RequestId: 9b666c05-be44-44af-a3aa-7936964f2e0a Duration: 4172.84 ms Billed Duration: 4499 ms Memory Size: 128 MB Max Memory Used: 90 MB Init Duration: 325.58 ms
 ```
 
-- 気づき・疑問：
+- 気づき・疑問：I deployed the chat application locally from my Mac using Terraform and AWS CLI, without GitHub Codespaces. Terraform allowed me to review the infrastructure changes before deployment. And not encountered in any problems.
 
 ## 宿題
 
@@ -31,6 +79,24 @@
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
 - AI ツールを使った箇所と、自分で確かめた範囲：
 - 気づき・疑問：
+
+### 基礎 の記録
+
+### Monthly inference cost estimate
+
+- Model: Amazon Nova Lite (us.amazon.nova-lite-v1:0).
+- Pricing: US geographic cross-region inference, Standard tier.
+- Assumed usage: 100 users × 10 questions/day × 20 days = 20,000 requests/month.
+- Observed token usage: 5 input tokens and 459 output tokens per request.
+- Monthly input tokens: 100,000.
+- Monthly output tokens: 9,180,000.
+- Input cost: 100,000 / 1,000,000 × $0.06 = $0.006.
+- Output cost: 9,180,000 / 1,000,000 × $0.24 = $2.2032.
+- Estimated monthly inference cost: $2.21.
+
+This estimate excludes AWS Lambda, API Gateway, CloudFront, S3, CloudWatch Logs, and any applicable free-tier discounts. Actual costs depend on traffic and conversation history length.
+
+Source: https://aws.amazon.com/bedrock/pricing/
 
 ### 実装 の記録
 
