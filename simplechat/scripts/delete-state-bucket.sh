@@ -54,7 +54,7 @@ for KIND in Versions DeleteMarkers; do
   while :; do
     OBJECTS="$(aws s3api list-object-versions \
       --bucket "${BUCKET}" \
-      --max-keys 500 \
+      --max-items 500 \
       --output json |
       jq -c --arg kind "${KIND}" \
         '{Objects: [.[$kind][]? | {Key, VersionId}], Quiet: true}')"
@@ -71,3 +71,7 @@ for KIND in Versions DeleteMarkers; do
     echo "${KIND}: ${COUNT} 件を削除しました。"
   done
 done
+
+aws s3api delete-bucket --bucket "${BUCKET}" --region "${REGION}"
+rm -f "${TF_DIR}/backend.hcl"
+echo "バケット ${BUCKET} を削除しました。"

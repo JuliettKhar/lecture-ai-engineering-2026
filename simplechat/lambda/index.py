@@ -162,8 +162,7 @@ def lambda_handler(event, context):
         message, conversation_history = parse_request(event)
 
         print("Processing message:", message)
-
-        print("Deployment version: GREEN")
+        print("Using model:", MODEL_ID)
 
         # 会話履歴を使用
         messages = conversation_history.copy()
@@ -193,7 +192,7 @@ def lambda_handler(event, context):
         request_payload = {
             "messages": bedrock_messages,
             "inferenceConfig": {
-                "maxTokens": 16,
+                "maxTokens": 512,
                 "stopSequences": [],
                 "temperature": 0.7,
                 "topP": 0.9
