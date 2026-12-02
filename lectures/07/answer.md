@@ -102,21 +102,24 @@ Source: https://aws.amazon.com/bedrock/pricing/
 
 <!-- 実装まで進んだら書きます。 -->
 
-- 変更したところと理由：
-- plan の差分（最後の行と、変わるリソース）：
-- 変更の前後の結果（同じ質問での違い）：
-- 戻し方と、戻した結果：
+- 変更したところと理由：Changed maxTokens from 512 to 64 in simplechat/lambda/index.py to observe how the generation limit affects response length and execution time.
+- plan の差分（最後の行と、変わるリソース）：Plan: 0 to add, 1 to change, 0 to destroy.
+- 変更の前後の結果（同じ質問での違い）：Used the question: "Explain the difference between cloud deployment and serverless architecture. Give three examples of AWS services and explain their roles."
+
+Before (512 tokens): 512 output tokens, stopReason: max_tokens, Lambda duration 5232.44 ms. After (64 tokens): 64 output tokens, stopReason: max_tokens, Lambda duration 2692.83 ms.
+
+- 戻し方と、戻した結果：Restored maxTokens from 64 to 512 in simplechat/lambda/index.py. Redeployed the Lambda function using Terraform after reviewing the change plan. The response became longer again, confirming that the original generation limit was restored.
 
 ### 発展1 の記録
 
 <!-- 発展1 まで進んだら書きます。API キーは書きません。 -->
 
-- 接続先と、使ったモデル：
-- API の仕様（認証・リクエストとレスポンスの形）：
-- API キーの渡し方：
-- 観測した失敗と、その原因・修正の根拠：
-- 動作の結果（Lambda のログなど）：
-- 元に戻した結果（発展2 に進む場合。plan の最後の行と、ログの `Using model:`）：
+- 接続先と、使ったモデル：Google Gemini API (generateContent endpoint), model gemini-3.5-flash-lite.
+- API の仕様（認証・リクエストとレスポンスの形）：Lambda sends an HTTPS POST request to Gemini `generateContent` using the `x-goog-api-key` header and `contents` with `user`/`model` roles. Gemini returns generated text in `candidates` and token usage in `usageMetadata`. Lambda converts the response to the existing frontend JSON format.
+- API キーの渡し方：Stored the Gemini API key in AWS Secrets Manager. Terraform passes the secret ARN to Lambda, which retrieves the key using `secretsmanager:GetSecretValue` and sends it in the `x-goog-api-key` header.
+- 観測した失敗と、その原因・修正の根拠：During Terraform validation, two undeclared-resource errors occurred: a remaining reference to the removed Bedrock IAM policy document and a missing CloudWatch log group declaration. I removed the obsolete IAM policy reference and restored the log group resource. The subsequent Terraform plan succeeded.
+- 動作の結果（Lambda のログなど）：CloudWatch confirmed successful Gemini execution: 9 input tokens, 19 output tokens, `finishReason: STOP`, Lambda duration 2798.84 ms, and memory usage 91 MB. No errors.
+- 元に戻した結果（発展2 に進む場合。plan の最後の行と、ログの `Using model:`）：Restored the original Bedrock configuration. Plan: 1 to add, 1 to change, 1 to destroy. CloudWatch confirmed Using model: us.amazon.nova-lite-v1:0.
 
 ### 発展2 の記録
 
