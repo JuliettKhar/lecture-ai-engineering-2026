@@ -74,11 +74,11 @@
 
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
-- どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
-- やったこと：
-- 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
-- AI ツールを使った箇所と、自分で確かめた範囲：
-- 気づき・疑問：
+- どこまで進んだか： 発展2
+- やったこと：Completed all levels: AWS deployment, configuration changes, Gemini API integration, Blue/Green deployment, canary testing, and rollback with Codex.
+- 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：Deployed SimpleChat successfully using CloudFront, S3, Cognito, API Gateway, Lambda, and Amazon Bedrock (Nova Lite). The frontend was publicly accessible, but API requests required authentication; unauthenticated requests returned HTTP 401. CloudWatch confirmed successful execution. Estimated Bedrock inference cost: $2.21/month for 20,000 requests, excluding other AWS services.
+- AI ツールを使った箇所と、自分で確かめた範囲：Used ChatGPT for troubleshooting, and cost estimation, and Codex for AI-assisted deployment. I independently reviewed Terraform plans, tested API responses, checked CloudWatch logs, and approved deployment decisions.
+- 気づき・疑問：Terraform plans and monitoring are essential for safe deployment.
 
 ### 基礎 の記録
 
