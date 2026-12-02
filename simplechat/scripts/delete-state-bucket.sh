@@ -52,12 +52,22 @@ fi
 # すべての版と削除マーカーを消してから、バケットを削除する
 for KIND in Versions DeleteMarkers; do
   while :; do
-    COUNT="$(aws s3api list-object-versions --bucket "${BUCKET}" --max-items 500 \
-      --query "length(${KIND} || \`[]\`)" --output text)"
-    [ "${COUNT}" = "0" ] && break
-    aws s3api delete-objects --bucket "${BUCKET}" --delete "$(aws s3api list-object-versions \
-      --bucket "${BUCKET}" --max-items 500 \
-      --query "{Objects: ${KIND}[].{Key: Key, VersionId: VersionId}, Quiet: \`true\`}" --output json)" >/dev/null
+    OBJECTS="$(aws s3api list-object-versions \
+      --bucket "${BUCKET}" \
+      --max-items 500 \
+      --output json |
+      jq -c --arg kind "${KIND}" \
+        '{Objects: [.[$kind][]? | {Key, VersionId}], Quiet: true}')"
+
+    COUNT="$(jq -r '.Objects | length' <<< "${OBJECTS}")"
+
+    [ "${COUNT}" -eq 0 ] && break
+
+    aws s3api delete-objects \
+      --bucket "${BUCKET}" \
+      --delete "${OBJECTS}" \
+      --output json >/dev/null
+
     echo "${KIND}: ${COUNT} 件を削除しました。"
   done
 done

@@ -77,6 +77,7 @@ resource "aws_lambda_function" "chat" {
   handler     = "index.lambda_handler"
   timeout     = var.lambda_timeout_seconds
   memory_size = 128
+  publish     = true
 
   filename         = data.archive_file.chat_lambda.output_path
   source_code_hash = data.archive_file.chat_lambda.output_base64sha256
@@ -93,4 +94,26 @@ resource "aws_lambda_function" "chat" {
     aws_iam_role_policy.chat_lambda_bedrock,
     aws_cloudwatch_log_group.chat_lambda,
   ]
+}
+
+resource "aws_lambda_alias" "live" {
+  name             = "live"
+  function_name    = aws_lambda_function.chat.function_name
+  function_version = var.stable_version
+
+  dynamic "routing_config" {
+    for_each = var.canary_weight > 0 ? [1] : []
+    content {
+      additional_version_weights = {
+        (aws_lambda_function.chat.version) = var.canary_weight
+      }
+    }
+  }
+
+  lifecycle {
+    precondition {
+      condition     = var.canary_weight == 0 || (var.stable_version != null && var.stable_version != aws_lambda_function.chat.version)
+      error_message = "canary_weight を 0 より大きくするときは、stable_version に最新より前のバージョンを指定してください。"
+    }
+  }
 }
