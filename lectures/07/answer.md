@@ -125,24 +125,59 @@ Before (512 tokens): 512 output tokens, stopReason: max_tokens, Lambda duration 
 
 <!-- 発展2 まで進んだら書きます。plan やログは、必要な部分を貼り付けてかまいません（アカウント ID・メールアドレスは伏せます。plan は STEP 3 の手順 5 のコマンドの結果から貼ります）。 -->
 
-- 2-1 判断の基準（Green を出す前に決めたもの）：
-- 2-1 Green の変更：
+- 2-1 判断の基準（Green を出す前に決めたもの）：No invocation errors, successful responses, and acceptable execution time. If Green fails these checks, roll back to Blue.
+- 2-1 Green の変更：Added print("Deployment version: GREEN") to Lambda for identifying Green executions in CloudWatch. Published Green as v2 while keeping Blue as v1.
 - 2-1 各段階の plan の最後の行（エイリアス化・カナリア・切り替え・切り戻し）：
-- 2-1 カナリアの結果（バージョンごとの回数、ログで見た違い）：
-- 2-1 切り替えたか、切り戻したか、その理由：
-- 2-1 切り戻しにかかった時間：
-- 2-1 Terraform を通さずに切り戻したときの plan と、どちらにそろえたか：
-- 2-2 使った AI と、指示（貼り付け）：
-- 2-2 ① デプロイの報告と、自分の判断：
-- 2-2 ② カナリアの状況の報告と、自分の判断：
-- 2-2 ③ 切り替えの報告と、自分の判断：
-- 2-2 AI の誤り・ルールに反した動き、自分で行った 2-1 との違い：
+  Alias setup: 3 to add, 3 to change, 2 to destroy.
+- Canary (90/10): 0 to add, 1 to change, 0 to destroy.
+- Switch to Green (100%): 0 to add, 1 to change, 0 to destroy.
+- Rollback to Blue (100%): 0 to add, 1 to change, 0 to destroy.
+
+- 2-1 カナリアの結果（バージョンごとの回数、ログで見た違い）：30 invocations: Blue (v1) — 28, Green (v2) — 2. CloudWatch confirmed Deployment version: GREEN for v2. No errors appeared in the filtered logs.
+- 2-1 切り替えたか、切り戻したか、その理由：Switched to Green (v2) after successful canary testing, then rolled back to Blue (v1) to verify the rollback procedure. Confirmed that the alias points to v1 with no additional routing.
+- 2-1 切り戻しにかかった時間：Rollback took 8.92 seconds via Terraform, including approximately 1 second to update the Lambda alias.
+- 2-1 Terraform を通さずに切り戻したときの plan と、どちらにそろえたか：Changed the Lambda alias directly through AWS CLI to v2. Terraform detected the drift and proposed function_version: 2 → 1 (Plan: 0 to add, 1 to change, 0 to destroy). Chose to restore AWS to the Terraform configuration (v1).
+- 2-2 使った AI と、指示（貼り付け）：AI: OpenAI Codex
+
+```text
+
+Help me complete Lecture 7 Advanced 2-2 following lectures/07/problem.md.
+
+Working directory: simplechat/terraform.
+
+Create a new Green version by changing maxTokens to 16. Keep Blue v1 unchanged.
+
+Acceptance criteria:
+
+Zero invocation errors.
+
+Response time no more than 2× Blue.
+
+No truncated responses (stopReason must not be max_tokens).
+
+Stop for explicit approval at three checkpoints:
+
+Before deployment: report the Terraform plan and affected resources.
+
+After Canary 90/10: report version counts, errors, response times, and truncation; recommend switching or rolling back.
+
+Before final switch/rollback: show the plan and wait for approval.
+
+Never use auto-approval, apply unreviewed plans, expose credentials, or run terraform destroy. Stop if unexpected changes occur.
+```
+
+- 2-2 ① デプロイの報告と、自分の判断：Codex reported 0 to add, 1 to change, 0 to destroy, affecting only the Lambda function. No deletions or replacements. I reviewed the report and approved deployment, keeping Blue v1 unchanged.
+- 2-2 ② カナリアの状況の報告と、自分の判断：Codex reported 26 Blue and 4 Green invocations, with zero errors. Green was faster but all 4 responses ended with max_tokens. I accepted Codex's recommendation to roll back to Blue v1 because Green failed the response completeness criterion.
+- 2-2 ③ 切り替えの報告と、自分の判断：Codex prepared a rollback plan: 0 to add, 1 to change, 0 to destroy, affecting only aws_lambda_alias.live. I approved the rollback. After applying, the alias pointed to Blue v1, the API returned 200, and Terraform reported No changes.
+- 2-2 AI の誤り・ルールに反した動き、自分で行った 2-1 との違い：Codex initially found maxTokens = 64 instead of the expected 512 and proposed additional Terraform changes. I requested an explanation and verification before approval. No approval rules were violated.
 
 ## 片付け
 
 <!-- 宿題まで書き終え、もう AWS を使わないと決めたときに片付けて、この欄を書いて push します。
      期限を過ぎても発展を続ける場合は「後で行う」を選んで予定の時期を書き、片付けたらこの欄を書き直して push します。 -->
 
-- 片付けの状況：済 / 後で行う（予定の時期：　　）
-- `terraform destroy` の最後の行：
-- state 用のバケットの削除（`delete-state-bucket.sh` の最後の行。バケット名に含まれるアカウント ID は伏せます）：
+- 片付けの状況：済
+- `terraform destroy` の最後の行：Apply complete! Resources: 0 added, 0 changed, 37 destroyed.
+- state 用のバケットの削除（`delete-state-bucket.sh` の最後の行。バケット名に含まれるアカウント ID は伏せます）：The cleanup script deleted 52 object versions and 34 delete markers but failed to delete the bucket automatically. I manually deleted the empty state bucket and confirmed 404 Not Found.
+
+The Gemini API secret was scheduled for deletion in AWS Secrets Manager.
