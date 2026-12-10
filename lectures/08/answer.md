@@ -26,6 +26,6 @@
 - 気づき・疑問： Verifying citations against retrieved pages helps detect unsupported references.
 
 - 取り組んだレベル：発展
-- やったこと：
-- 結果：
+- やったこと：Configured GitHub Actions to run the Quality Gate automatically on pull requests.
+- 結果：Removing the citation instruction caused Stage 1 to fail all 3 regression cases, while Stage 0 passed. After reverting the change, all checks passed.
 - 気づき・疑問：
