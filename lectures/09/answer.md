@@ -40,7 +40,14 @@
 
 <!-- 基礎・実装・発展のどれか1つに取り組めば完了です。 -->
 
-- 取り組んだレベル：基礎 / 実装 / 発展
-- 仮説（実装・発展）：
-- 結果（発展は、秒数かトークン数の前後も）：
-- 気づき・疑問：
+- 取り組んだレベル：基礎
+- 仮説（実装・発展）：Not required for the Basic level.
+- 結果（発展は、秒数かトークン数の前後も）：I evaluated 20 questions using open-quri with Gemini 3.5 Flash Lite. The results were 12 correct (○), 8 partially correct (△), and 0 incorrect (×). The main issues were rejected citations (4 cases), insufficient grounding or unsuccessful retrieval (2 cases), using materials from the wrong lecture (1 case), and unsupported recommendations (1 case). Some answers also required unexpectedly high token usage.
+- 気づき・疑問：I learned that a correct answer does not necessarily mean the RAG system is working correctly. Even when relevant documents were retrieved, some citations were rejected or the model relied on general knowledge instead of the course materials. Examining retrieval traces was particularly useful for identifying these problems.
+  I also found the environment setup unnecessarily complicated. I used a Docker Dev Container to avoid installing course-specific dependencies directly on my Mac, but additional port and proxy configuration was required to access the application. Providing a ready-to-run Docker Compose environment with clearly documented ports would help students spend more time on the actual RAG evaluation exercise.
+
+- 取り組んだレベル：実装
+- 仮説（実装・発展）：The system prompt does not sufficiently enforce the separation between information supported by retrieved materials and additional recommendations based on general knowledge. Adding an explicit instruction to label unsupported steps and commands might improve answer grounding.
+- 結果（発展は、秒数かトークン数の前後も）：I evaluated 20 questions: 12 correct (○), 8 partially correct (△), and 0 incorrect (×). I then added one sentence to \_ANSWER_RULES in pydantic_ai_engine.py and compared a previously problematic question with a control question.
+  Failure case (Q1): △ → ×. The modified answer still included unsupported commands and introduced an invalid git pull --no-base option. - Control case (Q2): ○ → ○. The answer remained correct. - Prompt fingerprints: e8bc154203bc → 657aa0594389. - The change did not resolve the original problem and was reverted.
+- 気づき・疑問：I learned that making a prompt instruction more explicit does not necessarily improve answer quality. The modified prompt introduced a new error while preserving the correct control answer. This showed me why comparing both failure and control cases is important before accepting a change.I also observed recurring citation validation problems. In four of the 20 questions, the model referenced source IDs that were rejected as non-visible. I would like to investigate whether this is related to the handling of retrieved document IDs.
